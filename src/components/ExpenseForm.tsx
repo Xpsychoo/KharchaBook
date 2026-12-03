@@ -23,19 +23,16 @@ export function ExpenseForm({ expense, prefill, onClose }: { expense: Expense | 
   const [repeat, setRepeat] = useState(false);
   const [sms, setSms] = useState<{ open: boolean; text: string; error: string | null }>({ open: false, text: "", error: null });
   const amountRef = useRef<HTMLInputElement>(null);
-  const dateRef = useRef<HTMLInputElement>(null);
 
-  // Opens the browser's own calendar. Clicking an invisible date input only works on phones;
-  // desktop Chrome opens it only from its (hidden) calendar icon, so ask for the picker directly.
-  const openDatePicker = () => {
-    const input = dateRef.current;
-    if (!input) return;
+  // A tap on the (invisible) date input opens the calendar by itself on phones. Desktop Chrome only
+  // opens it from its hidden calendar icon, so for mouse clicks ask for the picker explicitly.
+  const openDatePicker = (e: React.MouseEvent<HTMLInputElement>) => {
+    const pointer = (e.nativeEvent as PointerEvent).pointerType;
+    if (pointer !== "mouse") return;
     try {
-      input.showPicker();
+      e.currentTarget.showPicker();
     } catch {
-      // Older browsers without showPicker(): focusing the field opens the picker on most phones.
-      input.focus();
-      input.click();
+      // Not supported or already open: the browser's own click behaviour still applies.
     }
   };
 
@@ -231,29 +228,28 @@ export function ExpenseForm({ expense, prefill, onClose }: { expense: Expense | 
                 {label}
               </button>
             ))}
+            {/* The real date input sits invisibly on top of the chip, so a tap on a phone opens the
+                native calendar directly; that's the only way that works everywhere, including iOS
+                Safari and in-app browsers. Desktop browsers need showPicker() on click. */}
             <span className="relative">
-              <button
-                type="button"
+              <input
+                type="date"
+                aria-label="Expense date"
+                value={date}
                 onClick={openDatePicker}
-                aria-haspopup="dialog"
+                onChange={(e) => e.target.value && setDate(e.target.value)}
+                className="peer absolute inset-0 z-10 h-full w-full min-w-0 cursor-pointer appearance-none opacity-0"
+              />
+              <span
+                aria-hidden="true"
                 className={cn(
-                  "flex h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold",
+                  "flex h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500",
                   date < addDays(today, -1) || date > today ? "border-brand-500 bg-brand-50 text-brand-800" : "border-slate-200 text-slate-600",
                 )}
               >
                 <Icon.Calendar width={18} height={18} />
                 {date < addDays(today, -1) || date > today ? friendlyDate(date, today) : "Pick a date"}
-              </button>
-              {/* The native date input supplies the calendar; the button above opens it with showPicker(). */}
-              <input
-                ref={dateRef}
-                type="date"
-                tabIndex={-1}
-                aria-label="Expense date"
-                value={date}
-                onChange={(e) => e.target.value && setDate(e.target.value)}
-                className="pointer-events-none absolute bottom-0 left-0 h-px w-full opacity-0"
-              />
+              </span>
             </span>
           </div>
         </fieldset>
