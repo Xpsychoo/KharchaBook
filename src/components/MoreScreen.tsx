@@ -18,6 +18,11 @@ export function MoreScreen() {
       <p className="px-2 pb-4 text-center text-xs text-slate-400">
         Kharcha keeps everything in this browser. Nothing is uploaded, so export a backup now and then, and before clearing your browser data. Built by Ajay Kumar.
       </p>
+      <p className="pb-6 text-center">
+        <a href="https://buymeachai.in/kumarajay27" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-br from-amber-400 to-orange-500 px-3.5 py-1.5 text-sm font-bold text-amber-950 shadow-sm shadow-orange-500/30 transition hover:-translate-y-px hover:shadow-md hover:shadow-orange-500/40">
+            <span aria-hidden="true">☕</span> Buy me a chai
+          </a>
+      </p>
     </div>
   );
 }
